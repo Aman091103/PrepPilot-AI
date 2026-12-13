@@ -1,0 +1,84 @@
+.timer-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.timer-icon {
+  font-size: 18px;
+}
+
+.timer-display {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.timer-time {
+  font-family: 'SF Mono', 'Consolas', monospace;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.timer-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Time status colors */
+.timer-container.status-normal {
+  border-color: var(--success-color, #10b981);
+}
+
+.timer-container.status-normal .timer-time {
+  color: var(--success-color, #10b981);
+}
+
+.timer-container.status-warning {
+  border-color: var(--warning-color, #f59e0b);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.timer-container.status-warning .timer-time {
+  color: var(--warning-color, #f59e0b);
+}
+
+.timer-container.status-danger {
+  border-color: var(--error-color, #ef4444);
+  background: rgba(239, 68, 68, 0.1);
+  animation: pulse-danger 1s infinite;
+}
+
+.timer-container.status-danger .timer-time {
+  color: var(--error-color, #ef4444);
+}
+
+@keyframes pulse-danger {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* Compact variant */
+.timer-container.compact {
+  padding: 6px 12px;
+}
+
+.timer-container.compact .timer-time {
+  font-size: 16px;
+}
+
+.timer-container.compact .timer-label {
+  display: none;
+}

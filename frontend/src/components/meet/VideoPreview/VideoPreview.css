@@ -1,0 +1,125 @@
+.video-preview {
+  position: fixed;
+  bottom: var(--space-6);
+  left: var(--space-6);
+  width: 320px;
+  height: 180px;
+  border-radius: var(--radius-lg);
+  overflow: visible;
+  background: var(--color-bg-secondary);
+  border: 2px solid var(--glass-border);
+  box-shadow: var(--shadow-xl);
+  z-index: var(--z-fixed);
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+  user-select: none;
+}
+
+.video-preview.dragging {
+  cursor: grabbing;
+  border-color: var(--color-primary);
+  box-shadow: 0 20px 40px rgba(0, 246, 255, 0.3);
+}
+
+.video-preview:hover {
+  border-color: var(--color-primary);
+}
+
+/* Drag Handle */
+.drag-handle {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 24px;
+  background: var(--color-bg-tertiary);
+  border: 2px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  opacity: 0;
+  transition: all var(--transition-base);
+  z-index: 10;
+  color: var(--color-text-secondary);
+}
+
+.drag-handle:hover {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-bg-primary);
+  transform: translateX(-50%) scale(1.1);
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+  transform: translateX(-50%) scale(0.95);
+}
+
+.drag-handle.visible {
+  opacity: 1;
+}
+
+.video-preview:hover .drag-handle {
+  opacity: 1;
+}
+
+.video-element {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* Mirror effect */
+  border-radius: var(--radius-lg);
+}
+
+.video-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: var(--space-3);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.video-preview:hover .video-overlay {
+  opacity: 1;
+}
+
+.video-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  background: var(--gradient-surface);
+  backdrop-filter: var(--glass-blur);
+  border-radius: var(--radius-lg);
+}
+
+.video-error {
+  font-size: var(--text-sm);
+  color: var(--color-danger);
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .video-preview {
+    width: 200px;
+    height: 112px;
+    bottom: var(--space-4);
+    left: var(--space-4);
+  }
+  
+  .drag-handle {
+    width: 32px;
+    height: 20px;
+  }
+}

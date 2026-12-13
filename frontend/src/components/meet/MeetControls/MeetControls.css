@@ -1,0 +1,16 @@
+.meet-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+
+.meet-control-main {
+  min-width: 200px;
+  box-shadow: var(--shadow-lg);
+}
+
+.meet-control-main:hover {
+  transform: translateY(-4px);
+}

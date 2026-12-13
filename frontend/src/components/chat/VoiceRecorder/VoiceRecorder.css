@@ -1,0 +1,158 @@
+.voice-recorder {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.voice-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-base);
+  position: relative;
+}
+
+.voice-btn-start {
+  background: var(--gradient-accent);
+  color: var(--color-night);
+  box-shadow: var(--shadow-md), var(--glow-accent);
+}
+
+.voice-btn-start:hover:not(:disabled) {
+  transform: scale(1.1);
+  box-shadow: var(--shadow-lg), var(--glow-accent);
+}
+
+.voice-btn-start:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.voice-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.voice-btn-pause {
+  background: var(--color-warning);
+  color: var(--color-night);
+  box-shadow: var(--shadow-sm);
+}
+
+.voice-btn-pause.paused {
+  background: var(--color-success);
+}
+
+.voice-btn-pause:hover {
+  transform: scale(1.05);
+  box-shadow: var(--shadow-md);
+}
+
+.voice-btn-stop {
+  background: var(--color-danger);
+  color: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.voice-btn-stop:hover {
+  transform: scale(1.05);
+  box-shadow: var(--shadow-md);
+}
+
+.voice-btn-send {
+  background: var(--gradient-accent);
+  color: var(--color-night);
+  box-shadow: var(--shadow-sm), var(--glow-accent);
+}
+
+.voice-btn-send:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: var(--shadow-md), var(--glow-accent);
+}
+
+.voice-btn-send:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.voice-btn-cancel {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--color-text-secondary);
+  box-shadow: none;
+  width: 36px;
+  height: 36px;
+}
+
+.voice-btn-cancel:hover {
+  background: rgba(255, 61, 113, 0.2);
+  color: var(--color-danger);
+  transform: scale(1.05);
+}
+
+.recording-indicator {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  backdrop-filter: var(--glass-blur);
+}
+
+.recording-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-danger);
+  animation: pulseRecord 1.5s infinite;
+}
+
+@keyframes pulseRecord {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 61, 113, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(255, 61, 113, 0);
+  }
+}
+
+.recording-text {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-medium);
+}
+
+.recording-indicator.paused {
+  background: rgba(255, 193, 7, 0.15);
+  border-color: rgba(255, 193, 7, 0.3);
+}
+
+.recording-indicator.paused .recording-text {
+  color: var(--color-warning);
+}
+
+.transcript-preview {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  margin-bottom: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  backdrop-filter: var(--glass-blur);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  max-height: 100px;
+  overflow-y: auto;
+  animation: slideDown var(--transition-base);
+}
