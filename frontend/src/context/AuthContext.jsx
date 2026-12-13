@@ -1,5 +1,6 @@
+
 import { createContext, useContext, useEffect, useState } from 'react';
-import { 
+import {
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -10,11 +11,15 @@ import { auth, googleProvider } from '../config/firebase';
 
 const AuthContext = createContext();
 
+ // Custom hook intentionally remains in this file to preserve existing imports.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
+
   if (!context) {
     throw new Error('useAuth must be used within AuthProvider');
   }
+
   return context;
 };
 
@@ -27,6 +32,7 @@ export const AuthProvider = ({ children }) => {
       setUser(currentUser);
       setLoading(false);
     });
+
     return unsubscribe;
   }, []);
 
@@ -51,7 +57,7 @@ export const AuthProvider = ({ children }) => {
     loginWithEmail,
     signupWithEmail,
     loginWithGoogle,
-    logout,
+    logout
   };
 
   return (

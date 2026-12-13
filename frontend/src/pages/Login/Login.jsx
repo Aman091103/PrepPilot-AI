@@ -41,7 +41,7 @@ const Login = () => {
     try {
       await loginWithGoogle();
       navigate('/dashboard');
-    } catch (err) {
+    } catch {
       setError('Google sign-in failed. Please try again.');
     } finally {
       setLoading(false);

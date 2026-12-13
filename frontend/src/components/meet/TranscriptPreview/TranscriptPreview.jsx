@@ -1,30 +1,40 @@
-import { useState, useEffect } from 'react';
+
+import { useState } from 'react';
 import PropTypes from 'prop-types';
 import './TranscriptPreview.css';
 
-const TranscriptPreview = ({ 
-  transcript, 
+const TranscriptPreview = ({
+  transcript,
   isListening,
-  onEdit, 
-  onSubmit, 
+  onEdit,
+  onSubmit,
   onCancel,
   onContinue,
-  isProcessing 
+  isProcessing
 }) => {
-  const [editedText, setEditedText] = useState(transcript);
-  const [hasEdits, setHasEdits] = useState(false);
+  const [editState, setEditState] = useState({
+    sourceTranscript: transcript,
+    text: transcript,
+    hasEdits: false
+  });
 
-  useEffect(() => {
-    // Update edited text when transcript changes (from voice input)
-    if (!hasEdits) {
-      setEditedText(transcript);
-    }
-  }, [transcript, hasEdits]);
+  const editedText =
+    editState.sourceTranscript === transcript || editState.hasEdits
+      ? editState.text
+      : transcript;
+
+  const hasEdits =
+    editState.sourceTranscript === transcript && editState.hasEdits;
 
   const handleTextChange = (e) => {
     const newText = e.target.value;
-    setEditedText(newText);
-    setHasEdits(newText !== transcript);
+
+    setEditState({
+      sourceTranscript: transcript,
+      text: newText,
+      hasEdits: newText !== transcript
+    });
+
     if (onEdit) {
       onEdit(newText);
     }
@@ -33,14 +43,22 @@ const TranscriptPreview = ({
   const handleSubmit = () => {
     if (onSubmit && editedText.trim()) {
       onSubmit(editedText.trim());
-      setEditedText('');
-      setHasEdits(false);
+
+      setEditState({
+        sourceTranscript: transcript,
+        text: '',
+        hasEdits: false
+      });
     }
   };
 
   const handleCancel = () => {
-    setEditedText('');
-    setHasEdits(false);
+    setEditState({
+      sourceTranscript: transcript,
+      text: '',
+      hasEdits: false
+    });
+
     if (onCancel) {
       onCancel();
     }
@@ -52,16 +70,19 @@ const TranscriptPreview = ({
     }
   };
 
-  const wordCount = editedText.trim().split(/\s+/).filter(w => w).length;
+  const wordCount = editedText.trim().split(/\s+/).filter((w) => w).length;
   const charCount = editedText.length;
 
   return (
     <div className="transcript-preview">
       <div className="transcript-preview__header">
         <h3 className="transcript-preview__title">
-          {isListening && <span className="transcript-preview__live-indicator">● </span>}
+          {isListening && (
+            <span className="transcript-preview__live-indicator">● </span>
+          )}
           Your Answer
         </h3>
+
         <div className="transcript-preview__stats">
           <span className="transcript-preview__stat">{wordCount} words</span>
           <span className="transcript-preview__stat">{charCount} characters</span>
@@ -73,16 +94,20 @@ const TranscriptPreview = ({
           className="transcript-preview__textarea"
           value={editedText}
           onChange={handleTextChange}
-          placeholder={isListening ? "Listening..." : "Click the mic to start speaking, or type your answer here..."}
+          placeholder={
+            isListening
+              ? 'Listening...'
+              : 'Click the mic to start speaking, or type your answer here...'
+          }
           disabled={isProcessing}
           rows={6}
         />
-        
+
         {hasEdits && (
           <div className="transcript-preview__edit-notice">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             You've edited the transcript
           </div>
@@ -108,8 +133,8 @@ const TranscriptPreview = ({
           title="Discard answer and start over"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <line x1="18" y1="6" x2="6" y2="18" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            <line x1="6" y1="6" x2="18" y2="18" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <line x1="18" y1="6" x2="6" y2="18" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <line x1="6" y1="6" x2="18" y2="18" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           Clear
         </button>
@@ -121,7 +146,7 @@ const TranscriptPreview = ({
           title="Add more to your answer"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <path d="M12 5v14M5 12h14" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M12 5v14M5 12h14" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           Add More
         </button>
@@ -140,8 +165,8 @@ const TranscriptPreview = ({
           ) : (
             <>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <line x1="22" y1="2" x2="11" y2="13" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                <polygon points="22 2 15 22 11 13 2 9 22 2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                <line x1="22" y1="2" x2="11" y2="13" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               Submit Answer
             </>
