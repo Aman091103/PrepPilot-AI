@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     # Qdrant Vector DB
     QDRANT_HOST: str = "localhost"
     QDRANT_PORT: int = 6333
+    QDRANT_URL: Optional[str] = None
+    QDRANT_API_KEY: Optional[str] = None
     QDRANT_COLLECTION: str = "interview_questions"
     
     # Redis (for caching/sessions)

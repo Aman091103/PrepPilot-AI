@@ -145,169 +145,152 @@ INTERVIEW_KNOWLEDGE_BASE = [
     },
 ]
 
-async def load_interview_knowledge():
-    """
-    Load interview knowledge base into Qdrant vector database
-    """
-    print("🚀 Starting Qdrant Vector DB setup...")
-    
-    # Initialize Qdrant client
-    client = QdrantClient(
+
+def create_qdrant_client():
+    """Connect to Qdrant Cloud or local Qdrant."""
+    if settings.QDRANT_URL:
+        print("Connecting to Qdrant Cloud...")
+        return QdrantClient(
+            url=settings.QDRANT_URL,
+            api_key=settings.QDRANT_API_KEY
+        )
+
+    print("Connecting to local Qdrant...")
+    return QdrantClient(
         host=settings.QDRANT_HOST,
         port=settings.QDRANT_PORT
     )
-    
+
+
+async def load_interview_knowledge():
+    """Generate embeddings and upload interview questions to Qdrant."""
+
+    print("Starting Qdrant data loading...")
+
+    client = create_qdrant_client()
     collection_name = settings.QDRANT_COLLECTION
-    
-    # Check if collection exists, recreate it
-    try:
-        client.delete_collection(collection_name=collection_name)
-        print(f"✅ Deleted existing collection: {collection_name}")
-    except Exception:
-        print(f"ℹ️  Collection {collection_name} does not exist, will create new one")
-    
-    # Create collection with sentence-transformers embedding dimensions (384 for all-MiniLM-L6-v2)
-    client.create_collection(
-        collection_name=collection_name,
-        vectors_config=VectorParams(
-            size=384,  # sentence-transformers all-MiniLM-L6-v2 dimension
-            distance=Distance.COSINE
+
+    # Create collection only if it does not already exist.
+    if not client.collection_exists(collection_name):
+        client.create_collection(
+            collection_name=collection_name,
+            vectors_config=VectorParams(
+                size=embedding_service.dimensions,
+                distance=Distance.COSINE
+            )
         )
-    )
-    print(f"✅ Created collection: {collection_name}")
-    
-    # Process each knowledge entry
+        print(f"Created collection: {collection_name}")
+    else:
+        print(f"Using existing collection: {collection_name}")
+
     points = []
-    total_questions = 0
-    
+
     for entry in INTERVIEW_KNOWLEDGE_BASE:
         client_name = entry["client"]
         role = entry["role"]
         skills = entry["skills"]
         difficulty = entry["difficulty"]
         category = entry["category"]
-        questions = entry["questions"]
-        
-        for question in questions:
-            # Create embedding text with context
-            embedding_text = f"""
-            Role: {role}
-            Skills: {', '.join(skills)}
-            Category: {category}
-            Question: {question}
-            """
-            
-            # Generate embedding using OpenAI
-            print(f"📝 Processing: {question[:60]}...")
-            embedding = await embedding_service.get_embedding(embedding_text.strip())
-            
-            # Create point with metadata
-            point = PointStruct(
-                id=str(uuid.uuid4()),
-                vector=embedding,
-                payload={
-                    "question": question,
-                    "text": question,  # Alias for compatibility
-                    "client": client_name.lower(),
-                    "role": role.lower(),
-                    "skills": skills,
-                    "primary_skill": skills[0] if skills else "general",
-                    "difficulty": difficulty.lower(),
-                    "category": category.lower(),
-                    "context": {
-                        "client": client_name,
-                        "role": role,
-                        "skills": skills
-                    }
-                }
+
+        for question in entry["questions"]:
+
+            embedding_text = (
+                f"Role: {role}\n"
+                f"Skills: {', '.join(skills)}\n"
+                f"Category: {category}\n"
+                f"Question: {question}"
             )
-            
-            points.append(point)
-            total_questions += 1
-    
-    # Batch upsert to Qdrant
+
+            # Generate 384-dimensional embedding.
+            embedding = await embedding_service.create_embedding(
+                embedding_text
+            )
+
+            # Stable ID prevents duplicate records on repeated runs.
+            point_id = str(
+                uuid.uuid5(
+                    uuid.NAMESPACE_URL,
+                    f"{client_name}|{role}|{question}"
+                )
+            )
+
+            points.append(
+                PointStruct(
+                    id=point_id,
+                    vector=embedding,
+                    payload={
+                        "question": question,
+                        "text": question,
+                        "client": client_name.lower(),
+                        "role": role.lower(),
+                        "skills": skills,
+                        "skill": ", ".join(skills),
+                        "difficulty": difficulty.lower(),
+                        "category": category.lower()
+                    }
+                )
+            )
+
+    # Upload all generated points.
     client.upsert(
         collection_name=collection_name,
-        points=points
+        points=points,
+        wait=True
     )
-    
-    print(f"\n✅ Successfully loaded {total_questions} questions into Qdrant!")
-    print(f"📊 Collection: {collection_name}")
-    print(f"🏢 Clients: {len(set(e['client'] for e in INTERVIEW_KNOWLEDGE_BASE))}")
-    print(f"💼 Roles: {len(set(e['role'] for e in INTERVIEW_KNOWLEDGE_BASE))}")
-    print(f"🎯 Categories: technical, scenario, coding, deep_dive")
-    print(f"📈 Difficulty levels: easy, medium, hard")
-    
-    # Verify collection
-    collection_info = client.get_collection(collection_name=collection_name)
-    print(f"\n✅ Verification: {collection_info.points_count} points in collection")
-    
+
+    collection_info = client.get_collection(collection_name)
+
+    print(f"Questions uploaded: {len(points)}")
+    print(f"Total points in collection: {collection_info.points_count}")
+
     return {
         "status": "success",
-        "questions_loaded": total_questions,
+        "questions_loaded": len(points),
         "collection": collection_name
     }
 
 
 async def test_rag_retrieval():
-    """
-    Test RAG retrieval with a sample query
-    """
-    print("\n\n🧪 Testing RAG Retrieval...")
-    print("="*70)
-    
-    # Initialize client
-    client = QdrantClient(
-        host=settings.QDRANT_HOST,
-        port=settings.QDRANT_PORT
-    )
-    
-    # Test query
+    """Test retrieval from Qdrant."""
+
+    print("\nTesting RAG retrieval...")
+
+    client = create_qdrant_client()
+
     test_query = "Senior Data Engineer Spark Python interview question"
-    print(f"Query: {test_query}")
-    
-    # Get embedding
-    query_embedding = await embedding_service.get_embedding(test_query)
-    
-    # Search
+
+    query_embedding = await embedding_service.get_embedding(
+        test_query
+    )
+
     results = client.search(
         collection_name=settings.QDRANT_COLLECTION,
         query_vector=query_embedding,
         limit=3,
         with_payload=True
     )
-    
-    print(f"\n✅ Found {len(results)} similar questions:\n")
-    
-    for i, result in enumerate(results, 1):
-        print(f"{i}. Score: {result.score:.4f}")
-        print(f"   Question: {result.payload['question']}")
+
+    print(f"Found {len(results)} similar questions:")
+
+    for index, result in enumerate(results, 1):
+        print(f"\n{index}. {result.payload['question']}")
         print(f"   Client: {result.payload['client']}")
         print(f"   Role: {result.payload['role']}")
-        print(f"   Skills: {result.payload['skills']}")
-        print(f"   Difficulty: {result.payload['difficulty']}")
-        print(f"   Category: {result.payload['category']}")
-        print()
+        print(f"   Score: {result.score:.4f}")
 
 
 async def main():
-    """Main execution"""
+    """Main execution."""
+
     try:
-        # Load knowledge base
-        result = await load_interview_knowledge()
-        
-        # Test retrieval
+        await load_interview_knowledge()
         await test_rag_retrieval()
-        
-        print("\n" + "="*70)
-        print("✅ Qdrant setup complete!")
-        print("Your Question Agent can now retrieve from vector DB!")
-        print("="*70)
-        
+
+        print("\nQdrant setup completed successfully!")
+
     except Exception as e:
-        print(f"\n❌ Error: {e}")
-        import traceback
-        traceback.print_exc()
+        print(f"\nQdrant setup failed: {e}")
+        raise
 
 
 if __name__ == "__main__":
