@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     API_V1_PREFIX: str = "/api/v1"
     
     # Database
-    DATABASE_URL: str = "postgresql://postgres:Rohan@210203@localhost:5432/interview_db"
+    DATABASE_URL: str = "postgresql://postgres:password@localhost:5432/interview_db"
     
     # LLM Provider Configuration
     LLM_PROVIDER: str = "azure"  # Options: "groq", "openai", "azure"
